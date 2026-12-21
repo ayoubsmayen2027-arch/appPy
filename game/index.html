@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+    <title>Neon Runner 3D</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="./style.css">
+    <style>
+    :root {
+  --bg: #0b1020;
+  --ink: #e8f1ff;
+  --mint: #5ef2c3;
+  --pink: #ff4f8b;
+  --sun: #ffd23f;
+  --glass: rgba(11, 16, 32, 0.78);
+  --display: "Arial Black", "Trebuchet MS", Impact, sans-serif;
+  --body: "Trebuchet MS", "Segoe UI", Verdana, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--body);
+  touch-action: none;
+  user-select: none;
+}
+
+#scene {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.hidden { display: none !important; }
+
+/* HUD */
+#hud {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 16px;
+  pointer-events: none;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+}
+.hud-left .big { font: 32px/1 var(--display); color: var(--sun); }
+.hud-left .small { margin-top: 4px; font-size: 14px; opacity: 0.9; }
+.hud-mid { flex: 1; max-width: 320px; text-align: center; font: 15px var(--display); }
+.bar {
+  margin-top: 6px; height: 8px;
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 6px; overflow: hidden;
+}
+#hudBar { height: 100%; width: 0; background: linear-gradient(90deg, var(--mint), var(--sun)); }
+.hud-right { text-align: right; }
+#hudLives { font-size: 26px; color: var(--pink); letter-spacing: 2px; }
+.badge {
+  display: inline-block; margin-top: 4px;
+  padding: 3px 9px; border-radius: 6px;
+  background: var(--mint); color: #062a20;
+  font: 12px var(--display);
+}
+
+#toast {
+  position: fixed; left: 50%; top: 22%;
+  transform: translateX(-50%);
+  font: clamp(28px, 7vw, 64px) var(--display);
+  color: var(--sun);
+  text-shadow: 0 4px 0 var(--pink), 0 8px 24px rgba(0, 0, 0, 0.6);
+  opacity: 0; pointer-events: none;
+  white-space: nowrap;
+}
+#toast.show { animation: pop 1.6s ease-out forwards; }
+@keyframes pop {
+  0% { opacity: 0; transform: translateX(-50%) scale(0.6); }
+  15% { opacity: 1; transform: translateX(-50%) scale(1.08); }
+  80% { opacity: 1; transform: translateX(-50%) scale(1); }
+  100% { opacity: 0; transform: translateX(-50%) scale(1); }
+}
+
+/* Panels */
+.panel {
+  position: fixed; inset: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: flex-end;
+  padding: 24px 16px 28px;
+  text-align: center;
+  background: linear-gradient(180deg, rgba(11, 16, 32, 0) 0%, var(--glass) 38%, rgba(11, 16, 32, 0.92) 100%);
+  overflow-y: auto;
+}
+.panel h1 {
+  margin: 0;
+  font: clamp(40px, 9vw, 84px)/0.95 var(--display);
+  font-style: italic;
+  letter-spacing: -1px;
+  color: var(--ink);
+  text-shadow: 4px 4px 0 var(--pink);
+}
+.panel h1 span { color: var(--mint); }
+.panel h2 { margin: 22px 0 6px; font: 16px var(--display); }
+.lead { max-width: 440px; margin: 10px 0 14px; opacity: 0.9; line-height: 1.4; }
+
+.picker { display: flex; align-items: center; gap: 14px; margin: 4px 0 14px; }
+.picker button { width: 48px; height: 48px; font-size: 30px; padding: 0; line-height: 1; }
+.avinfo { min-width: 200px; }
+#avName { font: 26px var(--display); color: var(--sun); }
+#avPerk { font-size: 14px; opacity: 0.85; margin-top: 2px; }
+
+.row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin: 5px 0; }
+
+button {
+  font: 16px var(--display);
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.1);
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-radius: 12px;
+  padding: 12px 20px;
+  cursor: pointer;
+}
+button:hover { background: rgba(255, 255, 255, 0.2); }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+button.primary {
+  background: var(--pink); border-color: var(--pink); color: #fff;
+  box-shadow: 0 5px 0 #a3235a;
+  padding: 14px 34px; font-size: 20px;
+}
+button.primary:active { transform: translateY(3px); box-shadow: 0 2px 0 #a3235a; }
+button.ghost { font-size: 13px; padding: 8px 14px; }
+button:disabled { opacity: 0.45; cursor: default; }
+
+.status { margin-top: 8px; font-size: 13px; color: var(--mint); min-height: 18px; }
+.keys { margin-top: 12px; font-size: 13px; opacity: 0.75; line-height: 1.6; }
+.keys b { color: var(--sun); }
+
+#board {
+  margin: 0; padding: 0; list-style: none;
+  width: min(320px, 90vw); font-size: 14px; text-align: left;
+}
+#board li {
+  display: flex; justify-content: space-between;
+  padding: 4px 8px; border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+#board li b { color: var(--sun); }
+
+#over { justify-content: center; background: rgba(11, 16, 32, 0.86); }
+#nameInput {
+  margin: 8px 0; width: 220px;
+  font: 18px var(--body); text-align: center;
+  padding: 10px; border-radius: 10px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.08); color: var(--ink);
+}
+
+@media (max-height: 640px) {
+  .lead, .keys { display: none; }
+  .panel h2 { margin-top: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #toast.show { animation-duration: 0.01s; animation-fill-mode: forwards; }
+}
+</style>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+
+  <!-- HUD -->
+  <div id="hud" class="hidden">
+    <div class="hud-left">
+      <div class="big" id="hudScore">0</div>
+      <div class="small"><span id="hudCoins">0</span> coins &nbsp;|&nbsp; <span id="hudDist">0</span> m</div>
+    </div>
+    <div class="hud-mid">
+      <div id="hudStage">Level 1 - Stage 1</div>
+      <div class="bar"><div id="hudBar"></div></div>
+    </div>
+    <div class="hud-right">
+      <div id="hudLives">&hearts;&hearts;&hearts;</div>
+      <div id="hudAI" class="badge hidden">AI AUTOPILOT</div>
+    </div>
+  </div>
+  <div id="toast"></div>
+
+  <!-- Menu -->
+  <div id="menu" class="panel">
+    <h1>Neon Runner <span>3D</span></h1>
+    <p class="lead">Dodge walls, jump barriers, grab coins. 5 levels, 3 stages each.</p>
+
+    <div class="picker">
+      <button id="prevAv" aria-label="Previous avatar">&lsaquo;</button>
+      <div class="avinfo">
+        <div id="avName">Robo</div>
+        <div id="avPerk">Perk</div>
+      </div>
+      <button id="nextAv" aria-label="Next avatar">&rsaquo;</button>
+    </div>
+
+    <div class="row">
+      <button id="playBtn" class="primary">Play</button>
+      <button id="aiBtn">Watch the AI play</button>
+    </div>
+    <div class="row">
+      <button id="retrainBtn" class="ghost">Train AI on my runs</button>
+    </div>
+    <div id="aiStatus" class="status">AI brain: warming up...</div>
+
+    <div class="keys">
+      Move: <b>&larr; &rarr;</b> or <b>A D</b> &nbsp; Jump: <b>Space</b> / <b>&uarr;</b> &nbsp; Pause: <b>P</b> &nbsp; Touch: swipe
+    </div>
+
+    <h2>Top runners</h2>
+    <ol id="board"><li>No scores yet</li></ol>
+  </div>
+
+  <!-- Game over / win -->
+  <div id="over" class="panel hidden">
+    <h1 id="overTitle">Game over</h1>
+    <p class="lead" id="overText"></p>
+    <input id="nameInput" maxlength="12" placeholder="Your name" autocomplete="off">
+    <div class="row">
+      <button id="saveBtn" class="primary">Save score</button>
+      <button id="againBtn">Menu</button>
+    </div>
+  </div>
+
+  <script src="vendor/three.min.js"></script>
+  <script src="vendor/tf.min.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/avatars.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>

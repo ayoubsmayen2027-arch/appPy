@@ -1,0 +1,674 @@
+# **Les 15 questions d'entretien technique – C++ et Python**
+
+Voici les réponses aux 15 questions avec des explications simples, des exemples de code et les différences importantes à retenir pour un entretien technique.
+
+# **Partie 1 : Programmation orientée objet (C++)**
+
+## **1. Quelle est la différence entre abstraction et encapsulation ?**
+
+**Abstraction :** consiste à cacher les détails d'implémentation et à montrer uniquement les fonctionnalités essentielles à l'utilisateur.
+
+**Encapsulation :** consiste à protéger les données d'une classe en contrôlant leur accès avec `private`, `protected` et `public`.
+
+Exemple C++ :
+
+```
+class Car {
+private:
+    int speed; // Encapsulation
+
+public:
+    Car() : speed(0) {}
+
+    void accelerate() {
+        speed += 10;
+    }
+
+    int getSpeed() const {
+        return speed;
+    }
+};
+```
+
+- Encapsulation : `speed` est privée et protégée.
+- Abstraction : l'utilisateur appelle `accelerate()` sans connaître son fonctionnement interne.
+
+**À retenir :** abstraction = cacher la complexité ; encapsulation = protéger les données.
+
+## **2. Quelle est la différence entre surcharge et redéfinition ?**
+
+**Surcharge (Overloading) :** plusieurs fonctions portent le même nom, mais possèdent des paramètres différents.
+
+```
+class Calculator {
+public:
+    int add(int a, int b) {
+        return a + b;
+    }
+
+    double add(double a, double b) {
+        return a + b;
+    }
+
+    int add(int a, int b, int c) {
+        return a + b + c;
+    }
+};
+```
+
+**Redéfinition (Overriding) :** une classe dérivée fournit une nouvelle implémentation d'une méthode virtuelle héritée.
+
+```
+class Animal {
+public:
+    virtual void sound() {
+        cout << "Animal sound";
+    }
+};
+
+class Dog : public Animal {
+public:
+    void sound() override {
+        cout << "Woof!";
+    }
+};
+```
+
+| Surcharge                         | Redéfinition                                 |
+| --------------------------------- | -------------------------------------------- |
+| Même nom                          | Même méthode héritée                         |
+| Paramètres différents             | Même signature compatible                    |
+| Généralement dans une même classe | Entre classe parent et enfant                |
+| Résolution à la compilation       | Polymorphisme dynamique si méthode virtuelle |
+
+## **3. Qu'est-ce que le polymorphisme dynamique ?**
+
+Le polymorphisme dynamique permet d'appeler une méthode de la classe 
+dérivée à travers un pointeur ou une référence de la classe parent.
+
+La décision de quelle méthode exécuter se fait à l'exécution (Runtime).
+
+Exemple :
+
+```
+#include <iostream>
+using namespace std;
+
+class Animal {
+public:
+    virtual void makeSound() {
+        cout << "Animal sound\n";
+    }
+
+    virtual ~Animal() = default;
+};
+
+class Dog : public Animal {
+public:
+    void makeSound() override {
+        cout << "Dog barks\n";
+    }
+};
+
+class Cat : public Animal {
+public:
+    void makeSound() override {
+        cout << "Cat meows\n";
+    }
+};
+
+int main() {
+    Animal* a = new Dog();
+    Animal* b = new Cat();
+
+    a->makeSound();
+    b->makeSound();
+
+    delete a;
+    delete b;
+}
+```
+
+Résultat :
+
+```
+Dog barks
+Cat meows
+```
+
+**À retenir :** le mot-clé `virtual` permet le polymorphisme dynamique en C++.
+
+## **4. Pourquoi utiliser un destructeur virtuel en C++ ?**
+
+Un destructeur virtuel garantit que le destructeur de la
+ classe dérivée est appelé lorsqu'on détruit un objet dérivé à 
+ travers un pointeur de la classe parent.
+
+Exemple :
+
+```
+class Base {
+public:
+    virtual ~Base() {
+        cout << "Base destroyed\n";
+    }
+};
+
+class Derived : public Base {
+public:
+    ~Derived() {
+        cout << "Derived destroyed\n";
+    }
+};
+
+int main() {
+    Base* obj = new Derived();
+    delete obj;
+}
+```
+
+Résultat :
+
+```
+Derived destroyed
+Base destroyed
+```
+
+Sans destructeur virtuel, supprimer un objet dérivé à travers un pointeur parent entraîne un comportement indéfini en C++.
+
+**À retenir :** une classe destinée à être utilisée comme classe de base polymorphique doit généralement avoir un destructeur virtuel.
+
+## **5. Quelle est la différence entre Stack et Heap ?**
+
+La Stack et le Heap sont deux zones utilisées pour gérer la mémoire.
+
+**Stack (Pile)**
+
+- Allocation et libération automatiques.
+- Gestion généralement très rapide.
+- Taille limitée.
+- Contient notamment les variables locales et les informations des appels de fonctions.
+
+**Heap (Tas)**
+
+- Allocation dynamique.
+- Durée de vie contrôlée par le programme ou les mécanismes de gestion mémoire.
+- Gestion plus complexe.
+- Utilisé pour les objets dynamiques.
+
+Exemple C++ :
+
+```
+int main() {
+    int x = 10; // Variable locale
+
+    int* p = new int(20); // Allocation dynamique
+
+    cout << x << endl;
+    cout << *p << endl;
+
+    delete p;
+}
+```
+
+Avec les smart pointers, on peut éviter d'appeler manuellement `delete` :
+
+```
+#include <memory>
+
+int main() {
+    auto p = std::make_unique<int>(20);
+}
+```
+
+**À retenir :** Stack = gestion automatique de la durée de vie des variables locales ; Heap = mémoire dynamique.
+
+## **6. Qu'est-ce qu'un constructeur de copie ?**
+
+Un constructeur de copie permet de créer un nouvel objet à partir d'un objet existant de la même classe.
+
+Syntaxe :
+
+```
+ClassName(const ClassName& other);
+```
+
+Exemple :
+
+```
+#include <iostream>
+using namespace std;
+
+class Person {
+public:
+    string name;
+
+    Person(string n) : name(n) {}
+
+    Person(const Person& other) {
+        name = other.name;
+        cout << "Copy constructor called\n";
+    }
+};
+
+int main() {
+    Person p1("Ali");
+
+    Person p2 = p1;
+}
+```
+
+Résultat :
+
+```
+Copy constructor called
+```
+
+Il existe deux notions importantes :
+
+- **Shallow Copy :** copie les valeurs des membres, y compris les adresses des pointeurs.
+- **Deep Copy :** copie également les ressources pointées dans une nouvelle zone mémoire.
+
+**À retenir :** le constructeur de copie sert à créer un nouvel objet indépendant ou correctement partagé selon la stratégie de copie choisie.
+
+## **7. Qu'est-ce que RAII ?**
+
+RAII signifie **Resource Acquisition Is Initialization**.
+
+C'est une technique C++ qui associe la durée de vie d'une ressource à celle d'un objet.
+
+Lorsqu'un objet est créé, il acquiert une ressource. Lorsqu'il est détruit, son destructeur libère cette ressource.
+
+Exemple :
+
+```
+#include <fstream>
+
+int main() {
+    {
+        std::ofstream file("test.txt");
+
+        file << "Hello C++";
+    } // Le fichier est automatiquement fermé ici.
+}
+```
+
+Autres exemples :
+
+- `std::unique_ptr`
+- `std::lock_guard`
+- `std::vector`
+- `std::fstream`
+
+**Avantages :**
+
+- Évite les fuites mémoire.
+- Évite les oublis de libération des ressources.
+- Facilite la gestion des exceptions.
+- Rend le code plus sûr.
+
+**À retenir :** RAII = acquisition dans le constructeur, libération dans le destructeur.
+
+## **8. Quelle est la différence entre unique_ptr et shared_ptr ?**
+
+Ce sont deux smart pointers de la bibliothèque standard C++ (`<memory>`).
+
+**unique_ptr**
+
+Propriété exclusive
+
+- Un seul propriétaire d'un objet.
+- Pas de partage de propriété.
+- Très léger.
+- Transfert de propriété avec `std::move`.
+
+**shared_ptr**
+
+Propriété partagée
+
+- Plusieurs pointeurs peuvent partager le même objet.
+- Utilise un compteur de références.
+- L'objet est détruit lorsque le dernier propriétaire disparaît.
+
+Exemple :
+
+```
+#include <iostream>
+#include <memory>
+using namespace std;
+
+int main() {
+
+    // unique_ptr
+    unique_ptr<int> p1 = make_unique<int>(100);
+
+    unique_ptr<int> p2 = move(p1);
+
+    // shared_ptr
+    shared_ptr<int> s1 = make_shared<int>(200);
+
+    shared_ptr<int> s2 = s1;
+
+    cout << *p2 << endl;
+    cout << s1.use_count() << endl;
+}
+```
+
+Résultat :
+
+```
+100
+2
+```
+
+**À retenir :**
+
+- `unique_ptr` = un seul propriétaire.
+- `shared_ptr` = plusieurs propriétaires.
+
+Attention : les cycles de références avec `shared_ptr` peuvent provoquer des fuites mémoire. On utilise alors `weak_ptr`.
+
+# **Partie 2 : Python**
+
+## **9. Qu'est-ce que le GIL en Python ?**
+
+GIL signifie **Global Interpreter Lock**.
+
+Dans les versions traditionnelles de CPython, le GIL est un mécanisme qui empêche plusieurs threads d'exécuter simultanément du bytecode Python dans un même interpréteur.
+
+Exemple :
+
+```
+import threadingdef task():    for i in range(1000000):        passt1 = threading.Thread(target=task)t2 = threading.Thread(target=task)t1.start()t2.start()t1.join()t2.join()
+```
+
+Conséquences :
+
+- Les threads restent utiles pour les opérations I/O (réseau, fichiers, etc.).
+- Les threads ne permettent généralement pas d'accélérer les calculs CPU-bound dans un CPython classique avec GIL.
+- Pour les calculs CPU-bound, on peut utiliser `multiprocessing`.
+
+**À retenir :** le GIL limite l'exécution parallèle du bytecode Python dans les versions classiques de CPython. Des versions récentes proposent également des builds expérimentaux sans GIL.
+
+## **10. Quelle est la différence entre is et == ?**
+
+`==`**&#x20;:** compare les valeurs de deux objets.
+
+`is`**&#x20;:** vérifie si deux variables référencent exactement le même objet en mémoire.
+
+Exemple :
+
+```
+a = [1, 2, 3]b = [1, 2, 3]print(a == b)print(a is b)
+```
+
+Résultat :
+
+```
+True
+False
+```
+
+Autre exemple :
+
+```
+a = Noneif a is None:    print("Value is None")
+```
+
+**À retenir :**
+
+- `==` compare l'égalité.
+- `is` compare l'identité.
+
+En Python, utilise généralement `is None` pour tester `None`.
+
+## **11. Qu'est-ce qu'un décorateur Python ?**
+
+Un décorateur est une fonction qui permet de modifier ou d'étendre le comportement d'une autre fonction sans modifier directement son code.
+
+Exemple :
+
+```
+def my_decorator(func):    def wrapper():        print("Before function")        func()        print("After function")    return wrapper@my_decoratordef hello():    print("Hello Python")hello()
+```
+
+Résultat :
+
+```
+Before function
+Hello Python
+After function
+```
+
+L'écriture :
+
+```
+@my_decoratordef hello():    pass
+```
+
+est équivalente à :
+
+```
+hello = my_decorator(hello)
+```
+
+Les décorateurs sont utilisés dans :
+
+- Flask.
+- Django.
+- Authentification.
+- Logging.
+- Mesure du temps d'exécution.
+- Vérification des permissions.
+
+## **12. Qu'est-ce qu'un générateur Python ?**
+
+Un générateur est une fonction qui produit des valeurs progressivement grâce au mot-clé `yield`.
+
+Contrairement à une fonction classique qui retourne généralement son résultat avec `return`, un générateur conserve son état entre les appels.
+
+Exemple :
+
+```
+def numbers():    yield 1    yield 2    yield 3for n in numbers():    print(n)
+```
+
+Résultat :
+
+```
+1
+2
+3
+```
+
+Autre exemple :
+
+```
+def count(n):    i = 0    while i < n:        yield i        i += 1for x in count(5):    print(x)
+```
+
+Avantages :
+
+- Économie de mémoire.
+- Évaluation paresseuse (Lazy Evaluation).
+- Traitement de grandes quantités de données.
+- Lecture progressive de fichiers.
+
+**À retenir :** `return` termine la fonction ; `yield` suspend temporairement le générateur.
+
+## **13. Qu'est-ce que le MRO ?**
+
+MRO signifie **Method Resolution Order**.
+
+C'est l'ordre dans lequel Python recherche une méthode ou un attribut dans les classes lorsqu'il y a de l'héritage multiple.
+
+Exemple :
+
+```
+class A:    def show(self):        print("A")class B(A):    def show(self):        print("B")class C(A):    def show(self):        print("C")class D(B, C):    passobj = D()obj.show()print(D.mro())
+```
+
+Résultat :
+
+```
+B
+[D, B, C, A, object]
+```
+
+Python utilise notamment l'algorithme C3 Linearization pour calculer cet ordre.
+
+**À retenir :** MRO détermine dans quel ordre Python recherche les méthodes dans une hiérarchie de classes.
+
+## **14. Quelle est la différence entre \*args et \*\*kwargs ?**
+
+Ces deux paramètres permettent de transmettre un nombre variable d'arguments à une fonction.
+
+`*args`**&#x20;:** récupère les arguments positionnels sous forme de tuple.
+
+`**kwargs`**&#x20;:** récupère les arguments nommés sous forme de dictionnaire.
+
+Exemple :
+
+```
+def my_function(*args, **kwargs):    print("Args:", args)    print("Kwargs:", kwargs)my_function(    10,    20,    30,    name="Ali",    age=25)
+```
+
+Résultat :
+
+```
+Args: (10, 20, 30)
+
+Kwargs: {'name': 'Ali', 'age': 25}
+```
+
+Exemple pratique :
+
+```
+def calculate(*args):    return sum(args)print(calculate(10, 20, 30))
+```
+
+Résultat :
+
+```
+60
+```
+
+**À retenir :**
+
+- `*args` = tuple.
+- `**kwargs` = dictionnaire.
+
+## **15. Quelle est la différence entre composition et héritage ?**
+
+**Héritage (Inheritance) :** une classe dérivée hérite des propriétés et méthodes d'une classe parent.
+
+Relation : **IS-A** (est un).
+
+Exemple :
+
+```
+class Animal:    def eat(self):        print("Eating")class Dog(Animal):    def bark(self):        print("Barking")dog = Dog()dog.eat()dog.bark()
+```
+
+Un chien est un animal.
+
+**Composition (Composition) :** une classe contient un objet d'une autre classe pour utiliser ses fonctionnalités.
+
+Relation : **HAS-A** (possède un).
+
+Exemple :
+
+```
+class Engine:    def start(self):        print("Engine started")class Car:    def __init__(self):        self.engine = Engine()    def start_car(self):        self.engine.start()car = Car()car.start_car()
+```
+
+Une voiture possède un moteur.
+
+| Héritage                   | Composition                  |
+| -------------------------- | ---------------------------- |
+| Relation IS-A              | Relation HAS-A               |
+| Réutilisation par héritage | Réutilisation par délégation |
+| Couplage plus fort         | Couplage souvent plus faible |
+| Hiérarchie de classes      | Objets qui collaborent       |
+
+**À retenir :** privilégier souvent la composition lorsque l'héritage n'exprime pas une véritable relation IS-A.
+
+# **Résumé général pour réviser avant un entretien**
+
+| Question                       | Mot-clé à retenir               |
+| ------------------------------ | ------------------------------- |
+| 1. Abstraction / Encapsulation | Complexité / Protection         |
+| 2. Surcharge / Redéfinition    | Overloading / Overriding        |
+| 3. Polymorphisme dynamique     | `virtual`                       |
+| 4. Destructeur virtuel         | `virtual ~Base()`               |
+| 5. Stack / Heap                | Mémoire automatique / dynamique |
+| 6. Constructeur de copie       | `const Class&`                  |
+| 7. RAII                        | Constructeur / Destructeur      |
+| 8. unique_ptr / shared_ptr     | Propriété exclusive / partagée  |
+| 9. GIL                         | Global Interpreter Lock         |
+| 10. is / ==                    | Identité / Égalité              |
+| 11. Décorateur                 | `@decorator`                    |
+| 12. Générateur                 | `yield`                         |
+| 13. MRO                        | Method Resolution Order         |
+| 14. args / kwargs              | Tuple / Dictionnaire            |
+| 15. Composition / Héritage     | HAS-A / IS-A                    |
+
+# **Test pratique : 5 questions pour vérifier tes connaissances**
+
+**Mini-QCM technique**
+
+0/5 répondues
+
+**1. Quel mot-clé C++ permet le polymorphisme dynamique ?**
+
+static
+
+virtual
+
+friend
+
+inline
+
+**2. Quel smart pointer possède exclusivement un objet ?**
+
+shared_ptr
+
+weak_ptr
+
+unique_ptr
+
+auto_ptr
+
+**3. Quelle est la différence entre is et == en Python ?**
+
+Aucune
+
+is compare l'identité, == compare les valeurs
+
+is compare les valeurs
+
+\== compare les adresses
+
+**4. Quel mot-clé permet de créer un générateur Python ?**
+
+return
+
+async
+
+yield
+
+lambda
+
+**5. Une voiture possède un moteur. Quelle relation est utilisée ?**
+
+Héritage
+
+Composition
+
+Surcharge
+
+Polymorphisme
+
+Corriger mes réponses
+
+Je peux également te préparer une deuxième série de **30 questions d'entretien avancées en C++, Python, Java, Spring Boot, SQL et systèmes multithread**, avec réponses et exercices pratiques.

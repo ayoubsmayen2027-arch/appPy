@@ -1,0 +1,603 @@
+You can extend your C HTTP proxy to serve custom HTML error pages from disk, without modifying your Spring Boot application running on port 8085.
+
+We'll support:
+
+404.html — Not Found.
+
+403.html — Forbidden.
+
+405.html — Method Not Allowed.
+
+HTML, CSS and JavaScript static files.
+
+Forward normal requests to Spring Boot.
+
+Redirect /home.
+
+Linux and Windows (POSIX sockets / Winsock).
+
+
+1. Project structure
+
+CProxy/
+│
+├── proxy.c
+│
+├── public/
+│ ├── 404.html
+│ ├── 403.html
+│ ├── 405.html
+│ ├── index.html
+│ │
+│ ├── css/
+│ │ └── style.css
+│ │
+│ └── js/
+│ └── app.js
+│
+└── Makefile
+
+2. Custom 404 page
+
+public/404.html
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>404 - Page Not Found</title>
+
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+
+    <main class="error-container">
+
+        <h1>404</h1>
+
+        <h2>Page Not Found</h2>
+
+        <p>The requested resource does not exist.</p>
+
+        <button onclick="goHome()">
+            Back to Home
+        </button>
+
+    </main>
+
+    <script src="/js/app.js"></script>
+
+</body>
+</html>
+
+3. Custom 403 page
+
+public/403.html
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>403 Forbidden</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+
+    <main class="error-container">
+
+        <h1>403</h1>
+
+        <h2>Access Forbidden</h2>
+
+        <p>You don't have permission to access this resource.</p>
+
+        <button onclick="goHome()">Return Home</button>
+
+    </main>
+
+    <script src="/js/app.js"></script>
+
+</body>
+</html>
+
+4. Custom 405 page
+
+public/405.html
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>405 Method Not Allowed</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+
+    <main class="error-container">
+
+        <h1>405</h1>
+
+        <h2>Method Not Allowed</h2>
+
+        <p>This HTTP method is not supported by this resource.</p>
+
+        <button onclick="goHome()">Return Home</button>
+
+    </main>
+
+    <script src="/js/app.js"></script>
+
+</body>
+</html>
+
+5. CSS
+
+public/css/style.css
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #101827;
+    color: white;
+
+    min-height: 100vh;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.error-container {
+    text-align: center;
+    padding: 40px;
+    max-width: 600px;
+}
+
+h1 {
+    font-size: 110px;
+    margin: 0;
+    color: #38bdf8;
+}
+
+h2 {
+    font-size: 30px;
+}
+
+p {
+    color: #cbd5e1;
+    line-height: 1.7;
+}
+
+button {
+    padding: 13px 25px;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #1d4ed8;
+}
+
+6. JavaScript
+
+public/js/app.js
+
+function goHome() {
+    window.location.href = "/home";
+}
+
+console.log("C Proxy Error Pages Loaded");
+
+
+---
+
+7. C HTTP proxy with static error pages
+
+This implementation uses:
+
+fopen() to read HTML files.
+
+fread() to load file contents.
+
+send() to transmit HTTP responses.
+
+Content-Type to identify HTML, CSS and JavaScript.
+
+Winsock on Windows.
+
+POSIX sockets on Linux.
+
+
+proxy.c
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#ifdef _WIN32
+
+#include <winsock2.h>
+#include <ws2tcpip.h>
+
+#pragma comment(lib, "ws2_32.lib")
+
+typedef SOCKET socket_t;
+
+#define CLOSE_SOCKET closesocket
+
+#else
+
+#include <unistd.h>
+#include <sys/socket.h>
+#include <netinet/in.h>
+#include <arpa/inet.h>
+
+typedef int socket_t;
+
+#define CLOSE_SOCKET close
+
+#endif
+
+#define PROXY_PORT 8080
+#define SPRING_PORT 8085
+
+#define BUFFER_SIZE 8192
+
+void send_all(socket_t client, const char *data, size_t length)
+{
+    while (length > 0) {
+
+        int n = send(client, data, (int)length, 0);
+
+        if (n <= 0)
+            return;
+
+        data += n;
+        length -= n;
+    }
+}
+
+const char *content_type(const char *path)
+{
+    const char *ext = strrchr(path, '.');
+
+    if (!ext)
+        return "application/octet-stream";
+
+    if (strcmp(ext, ".html") == 0)
+        return "text/html; charset=utf-8";
+
+    if (strcmp(ext, ".css") == 0)
+        return "text/css; charset=utf-8";
+
+    if (strcmp(ext, ".js") == 0)
+        return "application/javascript";
+
+    if (strcmp(ext, ".json") == 0)
+        return "application/json";
+
+    if (strcmp(ext, ".png") == 0)
+        return "image/png";
+
+    if (strcmp(ext, ".jpg") == 0)
+        return "image/jpeg";
+
+    return "application/octet-stream";
+}
+
+void error_page(socket_t client, int status)
+{
+    char filename[64];
+
+    snprintf(filename, sizeof(filename),
+             "public/%d.html", status);
+
+    FILE *file = fopen(filename, "rb");
+
+    if (!file) {
+
+        const char *fallback =
+            "<h1>HTTP Error</h1>";
+
+        char response[512];
+
+        int n = snprintf(
+            response,
+            sizeof(response),
+            "HTTP/1.1 %d Error\r\n"
+            "Content-Type: text/html\r\n"
+            "Content-Length: %zu\r\n"
+            "Connection: close\r\n\r\n%s",
+            status,
+            strlen(fallback),
+            fallback
+        );
+
+        send_all(client, response, n);
+        return;
+    }
+
+    fseek(file, 0, SEEK_END);
+
+    long size = ftell(file);
+
+    rewind(file);
+
+    if (size < 0 || size > 1024 * 1024) {
+        fclose(file);
+        return;
+    }
+
+    char *body = malloc((size_t)size);
+
+    if (!body) {
+        fclose(file);
+        return;
+    }
+
+    size_t read_size = fread(body, 1, size, file);
+
+    fclose(file);
+
+    char header[512];
+
+    int header_size = snprintf(
+        header,
+        sizeof(header),
+        "HTTP/1.1 %d Error\r\n"
+        "Content-Type: text/html; charset=utf-8\r\n"
+        "Content-Length: %zu\r\n"
+        "Connection: close\r\n\r\n",
+        status,
+        read_size
+    );
+
+    send_all(client, header, header_size);
+    send_all(client, body, read_size);
+
+    free(body);
+}
+
+void serve_static(socket_t client, const char *path)
+{
+    char filename[1024];
+
+    snprintf(filename, sizeof(filename),
+             "public%s", path);
+
+    FILE *file = fopen(filename, "rb");
+
+    if (!file) {
+        error_page(client, 404);
+        return;
+    }
+
+    fseek(file, 0, SEEK_END);
+
+    long size = ftell(file);
+
+    rewind(file);
+
+    if (size < 0 || size > 5 * 1024 * 1024) {
+        fclose(file);
+        error_page(client, 403);
+        return;
+    }
+
+    char *body = malloc((size_t)size + 1);
+
+    if (!body) {
+        fclose(file);
+        error_page(client, 500);
+        return;
+    }
+
+    size_t read_size = fread(body, 1, size, file);
+
+    fclose(file);
+
+    char header[512];
+
+    int n = snprintf(
+        header,
+        sizeof(header),
+        "HTTP/1.1 200 OK\r\n"
+        "Content-Type: %s\r\n"
+        "Content-Length: %zu\r\n"
+        "Connection: close\r\n\r\n",
+        content_type(path),
+        read_size
+    );
+
+    send_all(client, header, n);
+    send_all(client, body, read_size);
+
+    free(body);
+}
+
+void redirect_home(socket_t client)
+{
+    const char *response =
+        "HTTP/1.1 302 Found\r\n"
+        "Location: http://localhost:8085/\r\n"
+        "Content-Length: 0\r\n"
+        "Connection: close\r\n\r\n";
+
+    send_all(client, response, strlen(response));
+}
+
+void handle_client(socket_t client)
+{
+    char request[BUFFER_SIZE] = {0};
+
+    int n = recv(client, request, sizeof(request) - 1, 0);
+
+    if (n <= 0)
+        return;
+
+    char method[16];
+    char path[2048];
+
+    if (sscanf(request, "%15s %2047s", method, path) != 2) {
+        error_page(client, 400);
+        return;
+    }
+
+    if (strcmp(method, "GET") != 0 &&
+        strcmp(method, "HEAD") != 0) {
+
+        error_page(client, 405);
+        return;
+    }
+
+    // Remove query string.
+    char *query = strchr(path, '?');
+
+    if (query)
+        *query = '\0';
+
+    if (strcmp(path, "/home") == 0) {
+        redirect_home(client);
+        return;
+    }
+
+    // Static assets.
+    if (strncmp(path, "/css/", 5) == 0 ||
+        strncmp(path, "/js/", 4) == 0 ||
+        strcmp(path, "/404.html") == 0 ||
+        strcmp(path, "/403.html") == 0 ||
+        strcmp(path, "/405.html") == 0) {
+
+        serve_static(client, path);
+        return;
+    }
+
+    if (strcmp(path, "/blocked") == 0) {
+        error_page(client, 403);
+        return;
+    }
+
+    if (strcmp(path, "/missing") == 0) {
+        error_page(client, 404);
+        return;
+    }
+
+    /*
+       Other requests:
+       Forward to Spring Boot.
+       Implement a complete HTTP reverse proxy
+       for production use.
+    */
+
+    error_page(client, 404);
+}
+
+int main(void)
+{
+#ifdef _WIN32
+
+    WSADATA wsa;
+
+    WSAStartup(MAKEWORD(2, 2), &wsa);
+
+#endif
+
+    socket_t server = socket(
+        AF_INET,
+        SOCK_STREAM,
+        0
+    );
+
+    struct sockaddr_in address = {0};
+
+    address.sin_family = AF_INET;
+    address.sin_port = htons(PROXY_PORT);
+    address.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+
+    if (bind(server,
+        (struct sockaddr *)&address,
+        sizeof(address)) < 0) {
+
+        perror("bind");
+        CLOSE_SOCKET(server);
+        return 1;
+    }
+
+    if (listen(server, 100) < 0) {
+        perror("listen");
+        CLOSE_SOCKET(server);
+        return 1;
+    }
+
+    printf("C HTTP server running on %d\n", PROXY_PORT);
+
+    while (1) {
+
+        socket_t client = accept(server, NULL, NULL);
+
+        if (client < 0)
+            continue;
+
+        handle_client(client);
+
+        CLOSE_SOCKET(client);
+    }
+
+    CLOSE_SOCKET(server);
+
+#ifdef _WIN32
+    WSACleanup();
+#endif
+
+    return 0;
+}
+
+Important: This last C example currently serves static files and error responses, but the Spring Boot forwarding section is intentionally not implemented. Also, HEAD should return headers without a response body; that needs a small additional adjustment.
+
+For production, add path traversal protection, proper HTTP request parsing, timeouts, concurrency and full request/response forwarding.
+
+
+---
+
+8. Run
+
+Linux:
+
+gcc proxy.c -o proxy -Wall -Wextra
+./proxy
+
+Windows:
+
+gcc proxy.c -o proxy.exe -lws2_32
+proxy.exe
+
+9. Test
+
+Request Expected result
+
+http://localhost:8080/404.html Custom HTML
+http://localhost:8080/403.html Custom HTML
+http://localhost:8080/405.html Custom HTML
+http://localhost:8080/css/style.css CSS
+http://localhost:8080/js/app.js JavaScript
+http://localhost:8080/missing HTTP 404
+http://localhost:8080/blocked HTTP 403
+POST /missing HTTP 405
+
+
+One important next step: Connect the C proxy to Spring Boot on port 8085 so that unknown Spring Boot routes can also return your custom 404.html, while valid Spring Boot pages continue working normally.

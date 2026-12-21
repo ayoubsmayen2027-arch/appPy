@@ -1,0 +1,670 @@
+
+ayoub Smayenn <ayoubsmayenn@gmail.com>
+2:06 PM (10 minutes ago)
+to me, ayoubsmayen.2027
+
+Formation complète : POO en C++ et Python
+
+Préparation au test technique Stackwaze
+
+L'objectif est de maîtriser la programmation orientée objet (POO), les concepts avancés et les questions fréquentes en entretien technique.
+
+1. Les 4 principes fondamentaux de la POO
+
+La programmation orientée objet repose sur quatre principes :
+
+1. Encapsulation.
+
+
+2. Héritage.
+
+
+3. Polymorphisme.
+
+
+4. Abstraction.
+
+
+
+A. Encapsulation
+
+L'encapsulation consiste à protéger les attributs d'une classe et à contrôler leur accès à travers des méthodes.
+
+En C++
+
+#include <iostream>
+#include <string>
+using namespace std;
+
+class User {
+private:
+    string name;
+    int age;
+
+public:
+    User(string n, int a) : name(n), age(a) {}
+
+    string getName() const {
+        return name;
+    }
+
+    void setAge(int a) {
+        if (a > 0)
+            age = a;
+    }
+};
+
+int main() {
+    User user("Ayoub", 28);
+
+    cout << user.getName() << endl;
+    user.setAge(29);
+
+    return 0;
+}
+
+En Python
+
+class User:
+
+    def __init__(self, name, age):
+        self.__name = name
+        self.__age = age
+
+    @property
+    def name(self):
+        return self.__name
+
+    @property
+    def age(self):
+        return self.__age
+
+    @age.setter
+    def age(self, value):
+        if value > 0:
+            self.__age = value
+
+
+user = User("Ayoub", 28)
+
+print(user.name)
+user.age = 29
+
+À retenir :
+
+private : accessible uniquement dans la classe.
+
+protected : accessible dans la classe et ses classes dérivées.
+
+public : accessible depuis l'extérieur.
+
+En Python, __attribute utilise le mécanisme de name mangling.
+
+
+B. Héritage (Inheritance)
+
+L'héritage permet à une classe fille de récupérer les attributs et méthodes d'une classe mère.
+
+En C++
+
+class Animal {
+public:
+    void eat() {
+        cout << "Animal eating" << endl;
+    }
+};
+
+class Dog : public Animal {
+public:
+    void bark() {
+        cout << "Dog barking" << endl;
+    }
+};
+
+En Python
+
+class Animal:
+
+    def eat(self):
+        print("Animal eating")
+
+
+class Dog(Animal):
+
+    def bark(self):
+        print("Dog barking")
+
+
+dog = Dog()
+dog.eat()
+dog.bark()
+
+Les différents types d'héritage :
+
+Héritage simple.
+
+Héritage multiple.
+
+Héritage multilevel.
+
+Héritage hiérarchique.
+
+
+C. Polymorphisme
+
+Le polymorphisme permet d'utiliser une même interface avec plusieurs implémentations.
+
+En C++ : Virtual et Override
+
+class Animal {
+public:
+    virtual void sound() {
+        cout << "Animal sound" << endl;
+    }
+
+    virtual ~Animal() = default;
+};
+
+class Dog : public Animal {
+public:
+    void sound() override {
+        cout << "Woof" << endl;
+    }
+};
+
+class Cat : public Animal {
+public:
+    void sound() override {
+        cout << "Meow" << endl;
+    }
+};
+
+int main() {
+    Animal* animal = new Dog();
+
+    animal->sound();
+
+    delete animal;
+}
+
+Pourquoi utiliser virtual ?
+
+Pour permettre au programme d'appeler la bonne méthode en fonction du type réel de l'objet à l'exécution.
+
+En Python
+
+class Animal:
+
+    def sound(self):
+        print("Animal sound")
+
+
+class Dog(Animal):
+
+    def sound(self):
+        print("Woof")
+
+
+class Cat(Animal):
+
+    def sound(self):
+        print("Meow")
+
+
+animals = [Dog(), Cat()]
+
+for animal in animals:
+    animal.sound()
+
+D. Abstraction
+
+L'abstraction consiste à exposer uniquement les fonctionnalités nécessaires et à cacher les détails d'implémentation.
+
+En C++
+
+Une classe abstraite contient au moins une méthode virtuelle pure.
+
+class Database {
+public:
+    virtual void connect() = 0;
+
+    virtual ~Database() = default;
+};
+
+class MySQL : public Database {
+public:
+    void connect() override {
+        cout << "MySQL connected" << endl;
+    }
+};
+
+En Python
+
+from abc import ABC, abstractmethod
+
+class Database(ABC):
+
+    @abstractmethod
+    def connect(self):
+        pass
+
+
+class MySQL(Database):
+
+    def connect(self):
+        print("MySQL connected")
+
+
+db = MySQL()
+db.connect()
+
+
+---
+
+2. Programmation orientée objet avancée en C++
+
+Voici les notions importantes pour un développeur C++.
+
+Concept Explication
+
+Constructor Initialisation d'un objet
+Destructor Destruction et libération des ressources
+Copy Constructor Copie d'un objet
+Move Constructor Transfert des ressources
+Virtual Function Polymorphisme dynamique
+Pure Virtual Méthode abstraite
+Operator Overloading Surcharge des opérateurs
+Templates Programmation générique
+Smart Pointers Gestion automatique de la mémoire
+Multiple Inheritance Héritage multiple
+
+
+A. Constructeur et destructeur
+
+class Employee {
+
+private:
+    string name;
+
+public:
+    Employee(string n) : name(n) {
+        cout << "Constructor" << endl;
+    }
+
+    ~Employee() {
+        cout << "Destructor" << endl;
+    }
+};
+
+B. Rule of Three et Rule of Five
+
+Rule of Three :
+
+Destructeur.
+
+Constructeur de copie.
+
+Opérateur d'affectation par copie.
+
+
+Rule of Five : Les trois précédents, plus :
+
+Constructeur de déplacement.
+
+Opérateur d'affectation par déplacement.
+
+
+Ces règles permettent de gérer correctement les ressources possédées par un objet.
+
+C. Smart Pointers
+
+Les pointeurs intelligents permettent de gérer automatiquement la durée de vie des ressources.
+
+#include <iostream>
+#include <memory>
+
+class User {
+public:
+    User() {
+        std::cout << "Created\n";
+    }
+
+    ~User() {
+        std::cout << "Destroyed\n";
+    }
+};
+
+int main() {
+
+    auto user = std::make_unique<User>();
+
+    return 0;
+}
+
+Les trois types importants :
+
+unique_ptr : propriété exclusive.
+
+shared_ptr : propriété partagée avec comptage de références.
+
+weak_ptr : référence faible, sans prolonger la durée de vie de l'objet.
+
+
+D. Héritage multiple
+
+class Camera {
+public:
+    void capture() {}
+};
+
+class Network {
+public:
+    void connect() {}
+};
+
+class SmartCamera : public Camera, public Network {
+};
+
+La classe SmartCamera hérite des fonctionnalités de Camera et Network.
+
+
+---
+
+3. Programmation orientée objet avancée en Python
+
+A. Attributs de classe et attributs d'instance
+
+class Employee:
+
+    company = "Stackwaze"
+
+    def __init__(self, name):
+        self.name = name
+
+
+e1 = Employee("Ayoub")
+e2 = Employee("Ahmed")
+
+print(Employee.company)
+print(e1.name)
+
+Différence :
+
+Attribut de classe : partagé par les instances.
+
+Attribut d'instance : propre à chaque objet.
+
+
+B. Les trois types de méthodes
+
+class Calculator:
+
+    def __init__(self, value):
+        self.value = value
+
+    # Méthode d'instance
+    def get_value(self):
+        return self.value
+
+    # Méthode de classe
+    @classmethod
+    def class_name(cls):
+        return cls.__name__
+
+    # Méthode statique
+    @staticmethod
+    def add(a, b):
+        return a + b
+
+
+c = Calculator(10)
+
+print(c.get_value())
+print(Calculator.class_name())
+print(Calculator.add(10, 20))
+
+Différences :
+
+self : représente l'instance.
+
+cls : représente la classe.
+
+@staticmethod : méthode indépendante de l'instance et de la classe.
+
+
+C. Les méthodes magiques (Magic Methods)
+
+Méthode Utilité
+
+__init__ Initialisation
+__str__ Représentation lisible
+__repr__ Représentation technique
+__len__ Calcul de la longueur
+__eq__ Comparaison
+__add__ Surcharge de +
+__del__ Finalisation de l'objet
+
+
+Exemple de surcharge d'opérateur :
+
+class Vector:
+
+    def __init__(self, x, y):
+        self.x = x
+        self.y = y
+
+    def __add__(self, other):
+        return Vector(
+            self.x + other.x,
+            self.y + other.y
+        )
+
+    def __str__(self):
+        return f"({self.x}, {self.y})"
+
+
+v1 = Vector(2, 3)
+v2 = Vector(4, 5)
+
+print(v1 + v2)
+
+Résultat :
+
+(6, 8)
+
+D. Héritage multiple et MRO
+
+Le MRO (Method Resolution Order) définit l'ordre dans lequel Python recherche les méthodes dans une hiérarchie d'héritage.
+
+class A:
+    def show(self):
+        print("A")
+
+
+class B(A):
+    def show(self):
+        print("B")
+
+
+class C(A):
+    def show(self):
+        print("C")
+
+
+class D(B, C):
+    pass
+
+
+d = D()
+
+d.show()
+
+print(D.mro())
+
+Résultat : B
+
+Python utilise l'algorithme de linéarisation C3 pour déterminer cet ordre.
+
+
+---
+
+4. Comparaison C++ et Python
+
+Fonctionnalité C++ Python
+
+Typage Statique Dynamique
+Gestion mémoire RAII, smart pointers Garbage Collector
+Encapsulation private/protected/public Conventions et name mangling
+Héritage multiple Oui Oui
+Polymorphisme Virtual functions Duck typing
+Abstraction Classes abstraites ABC
+Généricité Templates Generics
+Surcharge opérateurs Operator overloading Magic methods
+Constructeur Nom de la classe __init__
+Destructeur ~Class() __del__
+
+
+
+---
+
+5. Exercices pratiques pour le test technique
+
+Je te conseille de réaliser ces cinq exercices dans les deux langages.
+
+Exercice Difficulté Objectif
+
+BankAccount Facile Encapsulation
+Employee / Developer Facile Héritage
+Shape / Circle / Rectangle Moyen Polymorphisme
+Thread-safe Singleton Avancé Mutex et concurrence
+Execution Time Decorator Moyen Décorateurs Python
+
+
+Exercice 1 : BankAccount
+
+Créer une classe BankAccount avec :
+
+Attribut privé balance.
+
+Méthode deposit().
+
+Méthode withdraw().
+
+Méthode getBalance().
+
+Interdire les dépôts négatifs.
+
+Empêcher les retraits supérieurs au solde.
+
+
+Exercice 2 : Employee
+
+Créer trois classes :
+
+Employee.
+
+Developer.
+
+Tester.
+
+
+Chaque classe doit implémenter sa propre méthode work().
+
+Exercice 3 : Shapes
+
+Créer une classe abstraite Shape avec une méthode area().
+
+Implémenter :
+
+Circle.
+
+Rectangle.
+
+Triangle.
+
+
+Exercice 4 : Singleton C++
+
+Créer un Singleton thread-safe avec :
+
+std::mutex.
+
+std::lock_guard.
+
+Instance statique.
+
+
+Exercice 5 : Décorateur Python
+
+Créer un décorateur qui mesure le temps d'exécution d'une fonction avec time.perf_counter().
+
+
+---
+
+6. Questions fréquentes en entretien technique
+
+Voici les 15 questions à préparer :
+
+1. Quelle est la différence entre abstraction et encapsulation ?
+
+
+2. Quelle est la différence entre surcharge et redéfinition ?
+
+
+3. Qu'est-ce que le polymorphisme dynamique ?
+
+
+4. Pourquoi utiliser un destructeur virtuel en C++ ?
+
+
+5. Quelle est la différence entre Stack et Heap ?
+
+
+6. Qu'est-ce qu'un constructeur de copie ?
+
+
+7. Qu'est-ce que RAII ?
+
+
+8. Quelle est la différence entre unique_ptr et shared_ptr ?
+
+
+9. Qu'est-ce que le GIL en Python ?
+
+
+10. Quelle est la différence entre is et == ?
+
+
+11. Qu'est-ce qu'un décorateur Python ?
+
+
+12. Qu'est-ce qu'un générateur Python ?
+
+
+13. Qu'est-ce que le MRO ?
+
+
+14. Quelle est la différence entre *args et **kwargs ?
+
+
+15. Quelle est la différence entre composition et héritage ?
+
+
+
+
+---
+
+7. Les principes SOLID à connaître
+
+Ils sont très importants pour les postes de développeur Backend et Full Stack.
+
+Principe Signification
+
+S – Single Responsibility Une classe, une responsabilité
+O – Open/Closed Ouverte à l'extension, fermée à la modification
+L – Liskov Substitution Une classe fille doit pouvoir remplacer sa classe mère
+I – Interface Segregation Préférer plusieurs petites interfaces
+D – Dependency Inversion Dépendre des abstractions, pas des implémentations
+
+
+Mon conseil pour ton test Stackwaze : maîtrise particulièrement l'encapsulation, l'héritage, le polymorphisme, les pointeurs intelligents, les threads C++, les décorateurs Python et les principes SOLID. Ce sont de bonnes bases pour démontrer ton niveau en conception logicielle.

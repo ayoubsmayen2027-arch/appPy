@@ -1,0 +1,197 @@
+
+
+<!DOCTYPE html>
+<html>
+<body>
+    <input id="message" placeholder="Enter a message">
+    <button onclick="sendMessage()">Send</button>
+    <p id="output">Connecting...</p>
+
+    <script>
+        const socket = new WebSocket('ws://localhost:8084');
+        const output = document.getElementById('output');
+
+        socket.onopen = () => {
+            output.textContent = 'Connected to server';
+        };
+
+        socket.onmessage = (event) => {
+            output.textContent = event.data;
+        };
+
+        socket.onerror = () => {
+            output.textContent = 'Connection error';
+        };
+
+        socket.onclose = () => {
+            output.textContent = 'Connection closed';
+        };
+
+        function sendMessage() {
+            if (socket.readyState === WebSocket.OPEN) {
+                socket.send(document.getElementById('message').value);
+            }
+        }
+    </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>WebSocket Visitor Counter</title>
+
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+
+    <main class="container">
+
+        <h1>🛡️ Secure Website</h1>
+
+        <section class="card">
+            <h2>Live Visitors</h2>
+
+            <div id="visitorCount">0</div>
+
+            <p id="connectionStatus">Connecting...</p>
+        </section>
+
+        <section class="card">
+            <h2>GET Parameters</h2>
+
+            <input id="name" placeholder="Visitor name">
+
+            <input id="page" placeholder="Page name">
+
+            <input id="source" placeholder="Traffic source">
+
+            <button id="getBtn">Send GET Request</button>
+
+            <pre id="getResult"></pre>
+        </section>
+
+        <section class="card">
+            <h2>Visitor Information</h2>
+            <p id="visitorId">Waiting for connection...</p>
+        </section>
+
+    </main>
+<script>
+
+const visitorCount = document.getElementById("visitorCount");
+const connectionStatus = document.getElementById("connectionStatus");
+const visitorId = document.getElementById("visitorId");
+
+let socket;
+let reconnectDelay = 1000;
+let reconnectTimer;
+
+function connectWebSocket() {
+
+    const protocol = location.protocol === "https:" ? "wss:" : "ws:";
+
+    socket = new WebSocket(
+        `${protocol}//${location.host}/ws`
+    );
+
+    socket.addEventListener("open", () => {
+
+        connectionStatus.textContent = "Connected ●";
+        reconnectDelay = 1000;
+
+    });
+
+    socket.addEventListener("message", event => {
+
+        const data = JSON.parse(event.data);
+
+        if (data.type === "visitor-count") {
+            visitorCount.textContent = data.count;
+        }
+
+        if (data.type === "welcome") {
+            visitorId.textContent = "Your visitor ID: " + data.visitorId;
+        }
+
+    });
+
+    socket.addEventListener("close", () => {
+
+        connectionStatus.textContent = "Disconnected";
+
+        reconnectTimer = setTimeout(() => {
+            connectWebSocket();
+        }, reconnectDelay);
+
+        reconnectDelay = Math.min(reconnectDelay * 2, 30000);
+
+    });
+
+    socket.addEventListener("error", () => {
+        socket.close();
+    });
+}
+
+connectWebSocket();
+
+// GET request with URL parameters
+document.getElementById("getBtn").addEventListener("click", async () => {
+
+    const params = new URLSearchParams({
+        name: document.getElementById("name").value.trim(),
+        page: document.getElementById("page").value.trim(),
+        source: document.getElementById("source").value.trim()
+    });
+
+    try {
+
+        const response = await fetch(
+            `/api/visitor-info?${params.toString()}`
+        );
+
+        if (!response.ok) {
+            throw new Error("HTTP " + response.status);
+        }
+
+        const data = await response.json();
+
+        document.getElementById("getResult").textContent =
+            JSON.stringify(data, null, 2);
+
+    } catch (error) {
+
+        document.getElementById("getResult").textContent =
+            error.message;
+    }
+});
+
+window.addEventListener("pagehide", () => {
+    clearTimeout(reconnectTimer);
+
+    if (socket && socket.readyState === WebSocket.OPEN) {
+        socket.close();
+    }
+});
+
+
+const params = new URLSearchParams();
+
+params.set("name", "Ayoub");
+params.set("page", "dashboard");
+params.set("source", "website");
+
+const response = await fetch(
+    "/api/visitor-info?" + params.toString()
+);
+
+const result = await response.json();
+
+console.log(result);
+</script>
+    <script src="/js/app.js"></script>
+</body>
+</html>

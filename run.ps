@@ -1,0 +1,14 @@
+Invoke-RestMethod http://127.0.0.1:8083/api/status
+
+Invoke-RestMethod http://127.0.0.1:8083/api/scores
+
+$body = @{
+    name = "Ayoub"
+    score = 1500
+} | ConvertTo-Json
+
+Invoke-RestMethod `
+    -Uri http://127.0.0.1:8083/api/scores `
+    -Method POST `
+    -ContentType "application/json" `
+    -Body $body
