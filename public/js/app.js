@@ -108,3 +108,12 @@ const response = await fetch(
 const result = await response.json();
 
 console.log(result);
+
+
+function goHome() {
+    window.location.href = "/home";
+}
+var t = new Date()
+
+alert(t);
+console.log("hello ");
