@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Load Image from PHP</title>
+</head>
+<body>
+
+    <h2>Image loaded from PHP URL</h2>
+
+    <img
+        src="https://librarygalery.totalh.net/listfiles.php?file=icons.png"
+        alt="Library icon"
+        width="300"
+        loading="lazy"
+        onerror="this.alt='Image failed to load'; console.error('PHP image URL failed');"
+    >
+
+</body>
+</html>
